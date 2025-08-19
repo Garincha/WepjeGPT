@@ -20,7 +20,7 @@ export default async function handler(
     return;
   }
 
-// ChatGT Query
+// ChatGPT Query
 const response = await query(prompt, chatId, model);
 
 const message: Message = {

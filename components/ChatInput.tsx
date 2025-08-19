@@ -16,7 +16,7 @@ function ChatInput({ chatId }: Props) {
   const { data: session } = useSession();
 
   //TODO: useSWR to fetch model
-  const model = "text-davinci-003";
+  const model = "gpt-4o-mini";
 
   const sendMessage = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();

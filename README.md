@@ -113,18 +113,7 @@ These are the things you need to use the software and how to install them.
    ```sh
    npm install
    ```
-4. Fill in Firebase Info in `firebase.ts`
-   ```js
-       // Your web app's Firebase configuration
-    const firebaseConfig = {
-      apiKey: "yourapikey",
-      authDomain: "your-app-name.firebaseapp.com",
-      projectId: "your-app-name",
-      storageBucket: "your-app-name.appspot.com",
-      messagingSenderId: "messagingSenderId",
-      appId: "appID"
-    };
-   ```
+4. Copy `.env.example` to `.env.local` and fill values (OpenAI, Firebase Admin + Client, Google OAuth). If using RAG, add Pinecone keys.
 5. Create .env.local in the main folder
     ```js
      // Your .env.local configuration
@@ -132,8 +121,19 @@ These are the things you need to use the software and how to install them.
       GOOGLE_SECRET=googlesecret
       NEXTAUTH_URL=domainname or when local http://localhost:3000
       NEXTAUTH_SECRET=any secret passphrase will do.
-      ```
- 6. Run app
+      OPENAI_API_KEY=your_openai_key
+      FIREBASE_SERVICE_ACCOUNT_KEY={"type":"service_account",...}
+      NEXT_PUBLIC_FIREBASE_API_KEY=...
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=...
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID=...
+      NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=...
+      NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=...
+      NEXT_PUBLIC_FIREBASE_APP_ID=...
+      # optional for RAG
+      PINECONE_API_KEY=...
+      PINECONE_INDEX=wepje-chatbot
+    ```
+  6. Run app
     ```sh
       npm run dev
     ```
@@ -214,7 +214,5 @@ Project Link: [https://github.com/Garincha/WepjeGPT](https://github.com/Garincha
 [React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
 [React-url]: https://reactjs.org/
 [Firebase.js]: https://img.shields.io/badge/Firebase-039BE5?style=for-the-badge&logo=Firebase&logoColor=whit
-[Firebase-url]: https://firebase.google.com/
 [Tailwind.css]: https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white
-[Tailwind-url]: https://tailwindcss.com/
-
+[ Tailwind-url]: https://tailwindcss.com/

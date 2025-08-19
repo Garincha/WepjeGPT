@@ -4,7 +4,4 @@ module.exports = {
   images: {
     domains: ['images.unsplash.com', 'images.pexels.com', 'links.papareact.com'],
   },
-  experimental: {
-    appDir: true,
-  },
-}
+};
