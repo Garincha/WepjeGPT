@@ -20,20 +20,31 @@ export async function crawlWebsite(baseUrl: string, options: CrawlOptions = {}) 
     if (visited.has(url)) continue;
     visited.add(url);
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "WepjeBot/1.0" } });
+      const currentUrl = new URL(url);
+      // Enforce same-origin and allowed protocols for every request to avoid SSRF
+      if (currentUrl.protocol !== "http:" && currentUrl.protocol !== "https:") {
+        continue;
+      }
+      if (sameOriginOnly && currentUrl.origin !== origin) {
+        continue;
+      }
+
+      const res = await fetch(currentUrl.toString(), { headers: { "User-Agent": "WepjeBot/1.0" } });
       const html = await res.text();
       const $ = cheerio.load(html);
       $("script, style, noscript").remove();
       const text = $("body").text().replace(/\s+/g, " ").trim();
-      if (text) pages.push({ url, text });
+      if (text) pages.push({ url: currentUrl.toString(), text });
 
       $("a[href]").each((_, el) => {
         const href = $(el).attr("href");
         if (!href) return;
         try {
-          const nextUrl = new URL(href, url).toString();
-          if (sameOriginOnly && !nextUrl.startsWith(origin)) return;
-          if (!visited.has(nextUrl) && !toVisit.includes(nextUrl)) toVisit.push(nextUrl);
+          const nextUrl = new URL(href, currentUrl.toString());
+          if (nextUrl.protocol !== "http:" && nextUrl.protocol !== "https:") return;
+          if (sameOriginOnly && nextUrl.origin !== origin) return;
+          const nextUrlStr = nextUrl.toString();
+          if (!visited.has(nextUrlStr) && !toVisit.includes(nextUrlStr)) toVisit.push(nextUrlStr);
         } catch {}
       });
     } catch {}
