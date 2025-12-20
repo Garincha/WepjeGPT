@@ -19,7 +19,50 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing siteId or baseUrl" }, { status: 400 });
     }
 
-    const pages = await crawlWebsite(baseUrl, { maxPages: Math.min(maxPages ?? 20, 100) });
+    // Basic SSRF protection: validate baseUrl before crawling
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(baseUrl);
+    } catch {
+      return NextResponse.json({ error: "Invalid baseUrl" }, { status: 400 });
+    }
+
+    const protocol = parsedUrl.protocol;
+    if (protocol !== "http:" && protocol !== "https:") {
+      return NextResponse.json({ error: "Unsupported URL protocol" }, { status: 400 });
+    }
+
+    const hostname = parsedUrl.hostname.toLowerCase();
+    const isIp = /^[0-9.]+$/.test(hostname);
+    const isLocalhost = hostname === "localhost";
+    const isPrivateIp =
+      isIp &&
+      (hostname.startsWith("10.") ||
+        hostname.startsWith("192.168.") ||
+        hostname.startsWith("172.16.") ||
+        hostname.startsWith("172.17.") ||
+        hostname.startsWith("172.18.") ||
+        hostname.startsWith("172.19.") ||
+        hostname.startsWith("172.20.") ||
+        hostname.startsWith("172.21.") ||
+        hostname.startsWith("172.22.") ||
+        hostname.startsWith("172.23.") ||
+        hostname.startsWith("172.24.") ||
+        hostname.startsWith("172.25.") ||
+        hostname.startsWith("172.26.") ||
+        hostname.startsWith("172.27.") ||
+        hostname.startsWith("172.28.") ||
+        hostname.startsWith("172.29.") ||
+        hostname.startsWith("172.30.") ||
+        hostname.startsWith("172.31.") ||
+        hostname.startsWith("127.") ||
+        hostname.startsWith("169.254."));
+
+    if (isLocalhost || isPrivateIp) {
+      return NextResponse.json({ error: "baseUrl points to a disallowed host" }, { status: 400 });
+    }
+
+    const pages = await crawlWebsite(parsedUrl.toString(), { maxPages: Math.min(maxPages ?? 20, 100) });
     await embedAndUpsert(siteId, pages);
 
     return NextResponse.json({ ok: true, pagesIngested: pages.length }, {
